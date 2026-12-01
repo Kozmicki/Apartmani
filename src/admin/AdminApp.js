@@ -605,13 +605,13 @@ function AdminApp() {
                       const status = expired ? "expired" : booking.status;
                       return (
                         <tr key={booking.id}>
-                          <td><strong>{booking.guest_name}</strong><a href={`mailto:${booking.guest_email}`}>{booking.guest_email}</a>{booking.guest_phone && <span>{booking.guest_phone}</span>}{booking.guest_message && <small>{booking.guest_message}</small>}</td>
-                          <td>{booking.apartments?.name?.hr ?? "Apartman"}</td>
-                          <td>{booking.check_in}<span className="table-arrow"> → </span>{booking.check_out}</td>
-                          <td>{booking.guest_count}</td>
-                          <td>{new Intl.NumberFormat("hr-HR", { style: "currency", currency: "EUR" }).format(booking.total_price)}</td>
-                          <td><span className={`status-pill status-${status}`}>{status === "pending" ? "Na čekanju" : status === "confirmed" ? "Potvrđeno" : status === "rejected" ? "Odbijeno" : status === "expired" ? "Isteklo" : status}</span></td>
-                          <td><div className="row-actions">
+                          <td data-label="Gost"><strong>{booking.guest_name}</strong><a href={`mailto:${booking.guest_email}`}>{booking.guest_email}</a>{booking.guest_phone && <span>{booking.guest_phone}</span>}{booking.guest_message && <small>{booking.guest_message}</small>}</td>
+                          <td data-label="Apartman">{booking.apartments?.name?.hr ?? "Apartman"}</td>
+                          <td data-label="Termin">{booking.check_in}<span className="table-arrow"> → </span>{booking.check_out}</td>
+                          <td data-label="Gosti">{booking.guest_count}</td>
+                          <td data-label="Iznos">{new Intl.NumberFormat("hr-HR", { style: "currency", currency: "EUR" }).format(booking.total_price)}</td>
+                          <td data-label="Status"><span className={`status-pill status-${status}`}>{status === "pending" ? "Na čekanju" : status === "confirmed" ? "Potvrđeno" : status === "rejected" ? "Odbijeno" : status === "expired" ? "Isteklo" : status}</span></td>
+                          <td data-label="Akcija"><div className="row-actions">
                             {booking.status === "pending" && !expired && <><button className="approve-button" disabled={busy} onClick={() => updateBooking(booking, "confirmed")}>Potvrdi</button><button className="reject-button" disabled={busy} onClick={() => updateBooking(booking, "rejected")}>Odbij</button></>}
                             <button className="reject-button" disabled={busy} onClick={() => deleteBooking(booking)} aria-label={`Obriši rezervaciju za ${booking.guest_name}`}>Obriši</button>
                           </div></td>
