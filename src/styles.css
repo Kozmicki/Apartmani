@@ -576,3 +576,34 @@ body { background: #e8eeed; font-family: "Manrope", sans-serif; }
   .site-header .main-nav a { transition: none; }
   .site-header .main-nav a:hover { transform: none; }
 }
+
+@media (max-width: 680px) {
+  .search-bar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; }
+  .search-destination, .search-guests { min-width: 0; min-height: 64px; padding: 10px 12px; border: 1px solid #d4dfdd; border-radius: 9px; background: #f9fbf9; }
+  .search-destination > span:last-child, .search-guests > span:last-child { gap: 4px; font-size: 12px; }
+  .search-destination input, .search-guests select { min-height: 28px; max-width: none; }
+  .search-button.btn { width: 100%; height: auto; min-height: 48px; justify-content: space-between; margin: 0; }
+  .listing-topline { flex-wrap: wrap; }
+  .listing-count { padding-top: 0; }
+  .booking-card.card { padding: 20px; }
+  .booking-card > .eyebrow { margin-bottom: 14px; }
+  .date-fields { gap: 10px; }
+  .date-choice { min-width: 0; min-height: 68px; padding: 10px 30px 10px 12px; }
+  .date-choice > span { font-size: 12px; }
+  .date-choice > strong { font-size: 14px; }
+  .date-choice > i { top: 50%; transform: translateY(-50%); }
+  .guest-count-label, .booking-form label { gap: 8px; font-size: 13px; }
+  .guest-count-label { margin-top: 18px; }
+  .booking-form { gap: 16px; margin-top: 20px; }
+  .booking-form input, .booking-form textarea, .guest-count-label select { min-height: 48px; padding: 11px 12px; }
+  .booking-form textarea { min-height: 100px; }
+  .price-summary { margin-top: 20px; padding: 16px 0; }
+  .submit-button.btn-success { min-height: 52px; }
+  .availability-calendar.card { width: min(360px, calc(100vw - 36px)); max-width: none; left: -20px; padding: 14px; }
+  .calendar-heading .btn { width: 44px; height: 44px; }
+  .calendar-day.btn { min-height: 44px; aspect-ratio: auto; border-radius: 8px; }
+  .calendar-legend { flex-wrap: wrap; gap: 8px; }
+}
+@media (max-width: 390px) {
+  .date-fields { grid-template-columns: minmax(0, 1fr); }
+}
