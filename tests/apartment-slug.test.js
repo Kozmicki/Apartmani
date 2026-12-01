@@ -25,3 +25,8 @@ test("updates new and existing slugs from the appropriate name", () => {
   assert.equal(existing.slug, "mare");
   assert.equal(updateApartmentName(existing, "hr", "Villa", apartments, 1).slug, "villa-2");
 });
+
+test("uses a new language for the slug when earlier names are empty", () => {
+  const draft = { name: { hr: "", en: "", de: "", fr: "" }, slug: "" };
+  assert.equal(updateApartmentName(draft, "fr", "Maison", [], null).slug, "maison");
+});

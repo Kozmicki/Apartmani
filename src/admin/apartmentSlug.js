@@ -18,7 +18,8 @@ export function createApartmentSlug(name, existingSlugs) {
 export function updateApartmentName(draft, language, value, apartments, selectedApartmentId) {
   const name = { ...draft.name, [language]: value };
   const updateSlug = language === "hr" || !draft.name.hr.trim();
-  const slugSource = name.hr.trim() || name.en.trim() || name.de.trim();
+  const slugSource = name.hr.trim() || name.en.trim() || name.de.trim()
+    || Object.values(name).find((item) => item.trim())?.trim() || "";
   return {
     ...draft,
     name,

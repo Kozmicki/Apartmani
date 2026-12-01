@@ -8,13 +8,14 @@ import { deleteApartment } from "./deleteApartment.js";
 import { updateApartmentName } from "./apartmentSlug.js";
 
 const languages = supportedLanguages;
-const languageNames = { hr: "Hrvatski", en: "English", de: "Deutsch" };
+const languageNames = { hr: "Hrvatski", en: "English", de: "Deutsch", sk: "Slovenčina", cs: "Čeština", pl: "Polski", fr: "Français" };
+const localizedDraft = (value) => Object.fromEntries(languages.map((language) => [language, value?.[language] ?? ""]));
 const emptyDraft = () => ({
   slug: "",
-  name: { hr: "", en: "", de: "" },
-  description: { hr: "", en: "", de: "" },
-  location: { hr: "", en: "", de: "" },
-  amenities: { hr: "", en: "", de: "" },
+  name: localizedDraft(),
+  description: localizedDraft(),
+  location: localizedDraft(),
+  amenities: localizedDraft(),
   capacity: "2",
   bedrooms: "1",
   bathrooms: "1",
@@ -25,9 +26,9 @@ const emptyDraft = () => ({
 function draftFromApartment(apartment) {
   return {
     slug: apartment.slug,
-    name: { hr: apartment.name?.hr ?? "", en: apartment.name?.en ?? "", de: apartment.name?.de ?? "" },
-    description: { hr: apartment.description?.hr ?? "", en: apartment.description?.en ?? "", de: apartment.description?.de ?? "" },
-    location: { hr: apartment.location?.hr ?? "", en: apartment.location?.en ?? "", de: apartment.location?.de ?? "" },
+    name: localizedDraft(apartment.name),
+    description: localizedDraft(apartment.description),
+    location: localizedDraft(apartment.location),
     amenities: Object.fromEntries(languages.map((language) => [
       language,
       (apartment.amenities?.[language] ?? []).join(", "),
@@ -639,14 +640,14 @@ function AdminApp() {
               {isNewApartment || selectedApartment ? (
                 <div className="admin-editor">
                   <form className="admin-panel admin-form card" onSubmit={saveApartment}>
-                    <div className="admin-panel-heading"><div><h2>{isNewApartment ? "Novi apartman" : "Uredi apartman"}</h2><p>Sadržaj se sprema na sva tri jezika.</p></div><label className="active-toggle"><input type="checkbox" checked={draft.active} onChange={(event) => setDraft((current) => ({ ...current, active: event.target.checked }))} /> Objavljen</label></div>
+                    <div className="admin-panel-heading"><div><h2>{isNewApartment ? "Novi apartman" : "Uredi apartman"}</h2><p>Unesite sadržaj na željenim jezicima. Za prazne prijevode prikazuje se hrvatski sadržaj.</p></div><label className="active-toggle"><input type="checkbox" checked={draft.active} onChange={(event) => setDraft((current) => ({ ...current, active: event.target.checked }))} /> Objavljen</label></div>
                     <label className="admin-field">Slug / URL<input className="form-control" required pattern="[a-z0-9-]+" value={draft.slug} onChange={(event) => setDraft((current) => ({ ...current, slug: event.target.value }))} placeholder="apartman-uz-more" /><small>Automatski se stvara iz naziva; možete ga ručno urediti nakon promjene naziva.</small></label>
                     {languages.map((language) => (
                       <fieldset className="language-fieldset" key={language}>
                         <legend>{languageNames[language]}</legend>
-                        <label className="admin-field">Naziv<input className="form-control" required value={draft.name[language]} onChange={(event) => changeLocalized("name", language, event.target.value)} /></label>
-                        <label className="admin-field">Lokacija<input className="form-control" required value={draft.location[language]} onChange={(event) => changeLocalized("location", language, event.target.value)} /></label>
-                        <label className="admin-field">Opis<textarea className="form-control" required rows="3" value={draft.description[language]} onChange={(event) => changeLocalized("description", language, event.target.value)} /></label>
+                        <label className="admin-field">Naziv<input className="form-control" required={["hr", "en", "de"].includes(language)} value={draft.name[language]} onChange={(event) => changeLocalized("name", language, event.target.value)} /></label>
+                        <label className="admin-field">Lokacija<input className="form-control" required={["hr", "en", "de"].includes(language)} value={draft.location[language]} onChange={(event) => changeLocalized("location", language, event.target.value)} /></label>
+                        <label className="admin-field">Opis<textarea className="form-control" required={["hr", "en", "de"].includes(language)} rows="3" value={draft.description[language]} onChange={(event) => changeLocalized("description", language, event.target.value)} /></label>
                         <label className="admin-field">Sadržaji <small>Odvojite zarezima</small><input className="form-control" value={draft.amenities[language]} onChange={(event) => changeLocalized("amenities", language, event.target.value)} placeholder="Wi-Fi, balkon, klima" /></label>
                       </fieldset>
                     ))}

@@ -5,11 +5,12 @@ import { getSiteSettings } from "./lib/siteSettings.js";
 import { openStreetMapEmbedUrl } from "./lib/contact.js";
 import { animateScrollTo } from "./lib/scroll.js";
 import { isSupabaseConfigured } from "./lib/supabase.js";
-import { defaultSiteSettings, getTranslation, mergeSiteSettings } from "./i18n.js";
+import { defaultSiteSettings, getLocalizedAmenities, getTranslation, mergeSiteSettings } from "./i18n.js";
 import PhotoLightbox from "./PhotoLightbox.js";
 
+const locales = { hr: "hr-HR", en: "en-GB", de: "de-DE", sk: "sk-SK", cs: "cs-CZ", pl: "pl-PL", fr: "fr-FR" };
 const formatMoney = (amount, language) =>
-  new Intl.NumberFormat(language === "hr" ? "hr-HR" : language === "de" ? "de-DE" : "en-GB", {
+  new Intl.NumberFormat(locales[language] ?? "en-GB", {
     style: "currency",
     currency: "EUR",
     maximumFractionDigits: 2,
@@ -30,7 +31,7 @@ const moveMonth = (date, offset) => {
   return result.toISOString().slice(0, 10);
 };
 const formatDate = (date, language, options = { day: "numeric", month: "short", year: "numeric" }) =>
-  new Intl.DateTimeFormat(language === "hr" ? "hr-HR" : language === "de" ? "de-DE" : "en-GB", {
+  new Intl.DateTimeFormat(locales[language] ?? "en-GB", {
     ...options,
     timeZone: "UTC",
   }).format(new Date(`${date}T12:00:00Z`));
@@ -241,7 +242,7 @@ function App() {
     addUtcDays(calendarMonth, index - weekdayOffset),
   );
   const monthLabel = new Intl.DateTimeFormat(
-    language === "hr" ? "hr-HR" : language === "de" ? "de-DE" : "en-GB",
+    locales[language] ?? "en-GB",
     { month: "long", year: "numeric", timeZone: "UTC" },
   ).format(monthDate);
   const canGoToPreviousMonth = calendarMonth > firstAllowedMonth;
@@ -389,7 +390,7 @@ function App() {
               <p className="detail-description">{localized(selectedApartment.description, language)}</p>
               <div className="amenities">
                 <h2>{t.amenity}</h2>
-                <div>{(selectedApartment.amenities?.[language] ?? selectedApartment.amenities?.hr ?? []).map((amenity) => <span key={amenity}>{amenity}</span>)}</div>
+                <div>{getLocalizedAmenities(selectedApartment.amenities, language).map((amenity) => <span key={amenity}>{amenity}</span>)}</div>
               </div>
               {selectedApartment.photos?.length > 1 && (
                 <div className="photo-gallery">

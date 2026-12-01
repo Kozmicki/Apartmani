@@ -1,3 +1,5 @@
+import { additionalTranslations } from "./additionalTranslations.js";
+
 export const translations = {
   hr: {
     navStay: "Smještaj",
@@ -230,9 +232,18 @@ export const translations = {
     aboutLine1: "Suchen Sie nicht nur eine Unterkunft.",
     aboutLine2: "Finden Sie Ihren eigenen Rhythmus am Meer.",
   },
+  ...additionalTranslations,
 };
 
 export const supportedLanguages = Object.keys(translations);
+
+export function getLocalizedAmenities(amenities, language) {
+  const translated = amenities?.[language];
+  if (Object.hasOwn(additionalTranslations, language) && !translated?.length) {
+    return amenities?.hr ?? [];
+  }
+  return translated ?? amenities?.hr ?? [];
+}
 
 export const defaultSiteSettings = {
   id: 1,
