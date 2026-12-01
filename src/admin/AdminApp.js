@@ -5,6 +5,7 @@ import { parseCoordinates } from "../lib/contact.js";
 import { defaultSiteSettings, mergeSiteSettings, supportedLanguages } from "../i18n.js";
 import { contentSections } from "./contentSections.js";
 import { deleteApartment } from "./deleteApartment.js";
+import { updateApartmentName } from "./apartmentSlug.js";
 
 const languages = supportedLanguages;
 const languageNames = { hr: "Hrvatski", en: "English", de: "Deutsch" };
@@ -18,7 +19,7 @@ const emptyDraft = () => ({
   bedrooms: "1",
   bathrooms: "1",
   base_price: "",
-  active: false,
+  active: true,
 });
 
 function draftFromApartment(apartment) {
@@ -313,10 +314,9 @@ function AdminApp() {
   };
 
   const changeLocalized = (field, language, value) => {
-    setDraft((current) => ({
-      ...current,
-      [field]: { ...current[field], [language]: value },
-    }));
+    setDraft((current) => field === "name"
+      ? updateApartmentName(current, language, value, apartments, selectedApartmentId)
+      : { ...current, [field]: { ...current[field], [language]: value } });
   };
 
   const updateBooking = async (booking, status) => {
@@ -640,7 +640,7 @@ function AdminApp() {
                 <div className="admin-editor">
                   <form className="admin-panel admin-form card" onSubmit={saveApartment}>
                     <div className="admin-panel-heading"><div><h2>{isNewApartment ? "Novi apartman" : "Uredi apartman"}</h2><p>Sadržaj se sprema na sva tri jezika.</p></div><label className="active-toggle"><input type="checkbox" checked={draft.active} onChange={(event) => setDraft((current) => ({ ...current, active: event.target.checked }))} /> Objavljen</label></div>
-                    <label className="admin-field">Slug / URL<input className="form-control" required pattern="[a-z0-9-]+" value={draft.slug} onChange={(event) => setDraft((current) => ({ ...current, slug: event.target.value }))} placeholder="apartman-uz-more" /></label>
+                    <label className="admin-field">Slug / URL<input className="form-control" required pattern="[a-z0-9-]+" value={draft.slug} onChange={(event) => setDraft((current) => ({ ...current, slug: event.target.value }))} placeholder="apartman-uz-more" /><small>Automatski se stvara iz naziva; možete ga ručno urediti nakon promjene naziva.</small></label>
                     {languages.map((language) => (
                       <fieldset className="language-fieldset" key={language}>
                         <legend>{languageNames[language]}</legend>

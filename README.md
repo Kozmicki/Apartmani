@@ -65,6 +65,8 @@ Admin sučelje omogućuje pregled i potvrdu/odbijanje upita, uređivanje apartma
 
 Naziv aplikacije mijenja se u **Sadržaj i jezici → Osnovne postavke → Naziv aplikacije / brenda**, zatim klikom na **Spremi sadržaj**. Za promjenu naziva pojedinog apartmana koristite karticu **Apartmani** i uredite naziv na svakom jeziku.
 
+Novi apartmani imaju uključenu opciju **Objavljen**; po potrebi je isključite prije spremanja. Slug se automatski stvara iz naziva i može se ručno urediti nakon promjene naziva. Promjena hrvatskog naziva također mijenja slug postojećeg apartmana; ako postoje vanjske poveznice koje ovise o slugu, provjerite ih.
+
 Na detaljima apartmana klik na fotografiju otvara galeriju. Fotografije se mogu listati strelicama, tipkama lijevo/desno ili povlačenjem na dodirnom zaslonu; galerija se zatvara gumbom ili tipkom Escape.
 
 U kartici **Apartmani** moguće je trajno obrisati odabrani apartman nakon potvrde. Brišu se i njegove fotografije, sezonske cijene i blokirani termini. Baza ne dopušta brisanje apartmana koji ima rezervacije, radi očuvanja njihove povijesti; takav apartman možete sakriti isključivanjem opcije **Objavljen** i spremanjem promjene. Ako uklanjanje fotografija iz Storagea ne uspije nakon brisanja apartmana, admin prikazuje pogrešku i njihove putanje za ručno uklanjanje.
