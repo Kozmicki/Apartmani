@@ -2,7 +2,7 @@ import { isSupabaseConfigured, supabase } from "./supabase.js";
 
 export async function getApartments() {
   if (!isSupabaseConfigured) {
-    return { data: [], error: new Error("Supabase nije konfiguriran. Dodajte varijable iz .env.example u .env.local.") };
+    return { data: [], error: new Error("Supabase nije konfiguriran. Dodajte VITE_SUPABASE_URL i VITE_SUPABASE_ANON_KEY u .env.local.") };
   }
 
   const { data, error } = await supabase

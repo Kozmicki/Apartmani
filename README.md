@@ -7,7 +7,7 @@ React + Vite + Bootstrap aplikacija za javni prikaz i slanje upita za rezervacij
 1. Instalirajte Node.js 20.19+ ili 22.12+.
 2. Kreirajte Supabase projekt na [supabase.com/dashboard](https://supabase.com/dashboard).
 3. U **Project Settings → API** kopirajte Project URL i anon/publishable key.
-4. Kopirajte `.env.example` u `.env.local` i unesite vrijednosti:
+4. Izradite `.env.local` i unesite vrijednosti:
 
    ```env
    VITE_SUPABASE_URL=https://<project-ref>.supabase.co
