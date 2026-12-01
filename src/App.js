@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { getApartments, getApartmentAvailability, requestBooking } from "./lib/apartments.js";
 import { isArrivalUnavailable, isDepartureUnavailable } from "./lib/availability.js";
 import { getSiteSettings } from "./lib/siteSettings.js";
 import { openStreetMapEmbedUrl } from "./lib/contact.js";
+import { animateScrollTo } from "./lib/scroll.js";
 import { isSupabaseConfigured } from "./lib/supabase.js";
 import { defaultSiteSettings, getTranslation, mergeSiteSettings } from "./i18n.js";
 import PhotoLightbox from "./PhotoLightbox.js";
@@ -54,10 +55,30 @@ function App() {
   const [availability, setAvailability] = useState({ bookings: [], blockedDates: [] });
   const [availabilityStatus, setAvailabilityStatus] = useState("idle");
   const headerRef = useRef(null);
+  const pendingSectionRef = useRef(null);
+  const cancelScrollRef = useRef(null);
   const t = getTranslation(language, siteSettings.translations);
   const brandName = siteSettings.brand_name.replace(/\.$/, "");
   const mapEmbedUrl = openStreetMapEmbedUrl(siteSettings.contact_latitude, siteSettings.contact_longitude);
   const phoneLink = siteSettings.contact_phone.replace(/[^\d+]/g, "");
+
+  const updateScrollProgress = () => {
+    const header = headerRef.current;
+    if (!header) return;
+    const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const progress = scrollableHeight > 0 ? Math.max(0, Math.min(1, window.scrollY / scrollableHeight)) : 0;
+    header.style.setProperty("--scroll-progress", String(progress));
+  };
+
+  const animateTo = (top) => {
+    cancelScrollRef.current?.();
+    cancelScrollRef.current = animateScrollTo(top, updateScrollProgress);
+  };
+
+  const scrollToSection = (section) => {
+    const headerHeight = headerRef.current?.offsetHeight ?? 0;
+    animateTo(window.scrollY + section.getBoundingClientRect().top - headerHeight - 12);
+  };
 
   useEffect(() => {
     let active = true;
@@ -102,15 +123,19 @@ function App() {
     document.querySelector('meta[name="description"]')?.setAttribute("content", t.intro);
   }, [brandName, language, t.intro, t.navStay]);
 
+  useLayoutEffect(() => {
+    if (!selectedApartment && pendingSectionRef.current) {
+      const section = document.getElementById(pendingSectionRef.current);
+      if (section) scrollToSection(section);
+      pendingSectionRef.current = null;
+    }
+  }, [selectedApartment]);
+
   useEffect(() => {
     let frame = null;
     const updateHeader = () => {
       frame = null;
-      const header = headerRef.current;
-      if (!header) return;
-      const scrollableHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = scrollableHeight > 0 ? Math.max(0, Math.min(1, window.scrollY / scrollableHeight)) : 0;
-      header.style.setProperty("--scroll-progress", String(progress));
+      updateScrollProgress();
     };
     const scheduleUpdate = () => {
       if (frame === null) frame = requestAnimationFrame(updateHeader);
@@ -124,6 +149,22 @@ function App() {
       if (frame !== null) cancelAnimationFrame(frame);
     };
   }, [selectedApartment, status]);
+
+  useEffect(() => {
+    const cancelAnimation = () => cancelScrollRef.current?.();
+    const cancelOnKey = (event) => {
+      if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) cancelAnimation();
+    };
+    window.addEventListener("wheel", cancelAnimation, { passive: true });
+    window.addEventListener("touchstart", cancelAnimation, { passive: true });
+    window.addEventListener("keydown", cancelOnKey);
+    return () => {
+      cancelAnimation();
+      window.removeEventListener("wheel", cancelAnimation);
+      window.removeEventListener("touchstart", cancelAnimation);
+      window.removeEventListener("keydown", cancelOnKey);
+    };
+  }, []);
 
   useEffect(() => {
     if (!selectedApartment) {
@@ -247,7 +288,7 @@ function App() {
     setAvailability({ bookings: [], blockedDates: [] });
     setAvailabilityStatus("loading");
     setGuestCount(Math.min(2, apartment.capacity));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    animateTo(0);
   };
 
   const submitBooking = async (event) => {
@@ -275,11 +316,28 @@ function App() {
   };
 
   const returnToListing = () => {
+    pendingSectionRef.current = null;
     setPhotoIndex(null);
     setSelectedApartment(null);
     setDatePickerOpen(null);
     setBookingStatus("idle");
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    animateTo(0);
+  };
+
+  const navigateToSection = (event, id) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (window.location.hash !== `#${id}`) window.history.pushState(null, "", `#${id}`);
+    const section = document.getElementById(id);
+    if (section) {
+      scrollToSection(section);
+    } else if (selectedApartment) {
+      pendingSectionRef.current = id;
+      setPhotoIndex(null);
+      setSelectedApartment(null);
+      setDatePickerOpen(null);
+      setBookingStatus("idle");
+    }
   };
 
   return (
@@ -290,9 +348,9 @@ function App() {
           <span>{brandName}<span className="brand-dot">.</span></span>
         </a>
         <nav className="main-nav" aria-label="Main navigation">
-          <a href="#apartmani">{t.navStay}</a>
-          <a href="#o-nama">{t.navAbout}</a>
-          <a href="#kontakt">{t.navContact}</a>
+          <a href="#apartmani" onClick={(event) => navigateToSection(event, "apartmani")}>{t.navStay}</a>
+          <a href="#o-nama" onClick={(event) => navigateToSection(event, "o-nama")}>{t.navAbout}</a>
+          <a href="#kontakt" onClick={(event) => navigateToSection(event, "kontakt")}>{t.navContact}</a>
         </nav>
         <div className="header-actions">
           <label className="language-picker" aria-label="Odabir jezika">
@@ -435,7 +493,7 @@ function App() {
               <span className="eyebrow hero-eyebrow"><span /> {t.label}</span>
               <h1>{t.titleBefore}<br /><em>{t.titleAccent}</em></h1>
               <p>{t.intro}</p>
-              <a className="hero-link" href="#apartmani">{t.search} <span>↓</span></a>
+              <a className="hero-link" href="#apartmani" onClick={(event) => navigateToSection(event, "apartmani")}>{t.search} <span>↓</span></a>
             </div>
             <div className="hero-caption"><span>{t.heroCoordinates}</span><i /> {t.heroCaption}</div>
             <span className="hero-index">01 <i /> 03</span>
